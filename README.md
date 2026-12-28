@@ -6,7 +6,7 @@ Este projeto tem como objetivo desenvolver modelos de Machine Learning capazes d
 
 O principal desafio é o desbalanceamento dos dados: aproximadamente 99,8% das transações são legítimas, enquanto apenas 0,17% correspondem a fraudes.
 
-Por esse motivo, a acurácia não é suficiente para avaliar o desempenho dos modelos. O foco está na identificação das fraudes, utilizando principalmente as métricas Recall, Precision e F1-score.
+Por esse motivo, a acurácia não é suficiente para avaliar o desempenho dos modelos. O foco está na identificação das fraudes, utilizando principalmente as métricas Precision, Recall e F1-score.
 
 ## 🎯 Objetivos
 
@@ -47,11 +47,13 @@ O arquivo é carregado diretamente pelo link, sem necessidade de armazená-lo no
 ## ⚙️ Desenvolvimento do projeto
 
 ### 1. Análise exploratória dos dados
+
 - Carregamento da base utilizando Pandas.
 - Inspeção das primeiras linhas e estrutura dos dados.
 - Análise da distribuição entre transações normais e fraudulentas.
 
 ### 2. Pré-processamento
+
 - Transformação logarítmica da variável `Amount` utilizando `np.log1p`.
 - Padronização das variáveis com `StandardScaler`.
 - Divisão dos dados em treino e teste utilizando estratificação (`stratify`).
@@ -68,15 +70,15 @@ Foram utilizados três algoritmos:
 
 Os modelos foram comparados utilizando:
 
-- Precision: proporção de transações classificadas como fraude que realmente eram fraudulentas.
-- Recall: proporção de fraudes reais identificadas pelo modelo.
-- F1-score: equilíbrio entre precisão e recall.
+- **Precision:** proporção de transações classificadas como fraude que realmente eram fraudulentas.
+- **Recall:** proporção de fraudes reais identificadas pelo modelo.
+- **F1-score:** equilíbrio entre Precision e Recall.
 
 Também foram utilizadas matrizes de confusão e curvas ROC e Precision-Recall.
 
 ### 5. Ajuste e otimização
 
-- Teste de diferentes limiares de classificação, incluindo 0,5 e 0,3.
+- Teste de diferentes limiares de classificação, incluindo 0.5 e 0.3.
 - Utilização de Pipeline para integrar a padronização e o modelo.
 - Aplicação do GridSearchCV para otimização de hiperparâmetros, utilizando Recall como critério de avaliação.
 
@@ -90,19 +92,43 @@ A biblioteca SHAP foi utilizada para compreender as decisões do modelo:
 
 ## 📈 Resultados
 
-Os resultados foram avaliados considerando principalmente a capacidade de identificar transações fraudulentas.
+Os modelos foram avaliados utilizando Precision, Recall e F1-score, considerando a classe positiva como transações fraudulentas.
 
-Uma transação fraudulenta real foi selecionada para análise individual com SHAP. Nesse exemplo, o modelo apresentou probabilidade estimada de fraude de aproximadamente 99,95%, com classificação positiva utilizando o limiar de 0,3.
+### Comparação entre os modelos
 
-### Comparação dos modelos
+| Modelo | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| Regressão Logística | 0.0603 | 0.9184 | 0.1131 |
+| Random Forest | 0.9605 | 0.7449 | 0.8391 |
+| XGBoost | 0.3455 | 0.8673 | 0.4942 |
 
-| Modelo | Precisão | Recall | F1-score |
-|---|---|---|---|
-| Regressão Logística | A preencher | A preencher | A preencher |
-| Random Forest | A preencher | A preencher | A preencher |
-| XGBoost | A preencher | A preencher | A preencher |
+### Comparação dos limiares de classificação
 
-*Os indicadores devem ser preenchidos com os resultados obtidos na execução do notebook.*
+Também foi realizado um teste com a redução do limiar de classificação de 0.5 para 0.3, buscando aumentar a identificação de fraudes.
+
+| Modelo | Limiar | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|
+| Regressão Logística | 0.5 | 0.0603 | 0.9184 | 0.1131 |
+| Regressão Logística | 0.3 | 0.0262 | 0.9184 | 0.0510 |
+| Random Forest | 0.5 | 0.9605 | 0.7449 | 0.8391 |
+| Random Forest | 0.3 | 0.9222 | 0.8469 | 0.8830 |
+| XGBoost | 0.5 | 0.3455 | 0.8673 | 0.4942 |
+| XGBoost | 0.3 | 0.1857 | 0.8980 | 0.3077 |
+
+### Análise dos resultados
+
+- **Regressão Logística:** apresentou Recall de 91,84%, mas baixa Precision, indicando uma quantidade elevada de falsos positivos.
+- **Random Forest:** apresentou o melhor equilíbrio entre Precision e Recall no limiar 0.5, com F1-score de 0.8391.
+- **XGBoost:** apresentou Recall de 86,73% no limiar 0.5, demonstrando boa capacidade de identificar fraudes, embora com menor Precision.
+- **Random Forest com limiar 0.3:** apresentou melhora no Recall, que passou de 74,49% para 84,69%, e no F1-score, que aumentou de 0.8391 para 0.8830.
+
+Considerando os resultados apresentados, o Random Forest com limiar 0.3 obteve o melhor F1-score entre as configurações comparadas, mantendo Precision de 92,22%.
+
+### Explicação individual com SHAP
+
+Uma transação fraudulenta real foi selecionada para análise individual com SHAP. Nesse exemplo, o modelo apresentou probabilidade estimada de fraude de aproximadamente **99,95%**, com classificação positiva utilizando o limiar de 0.3.
+
+A análise individual permite observar como as variáveis contribuíram para a previsão do modelo.
 
 ## 💡 Aprendizados
 
